@@ -821,13 +821,26 @@ exports.init = init;
                 templateToggleAltShow = "Show password",
                 templateToggleAltHide = "Hide password",
                 isRememberEnabled = true,
-                staticryptConfig = {"staticryptEncryptedMsgUniqueVariableName":"439f7c0029deec9db1c8ca7497cded312e20fb9e28351d6c963970a482f2938a9b0d2b6f4de6410bf44707febad342c7e818657520d025667a24f846981179b7bff143f5dbfe83d41e94f8b3fd802fd9d97854153a9051a2aceb33802ae7aaf295e775dc6e78d7df7f414e48ca8b522e6273734a01cc577feee343fdda9f7027","isRememberEnabled":true,"rememberDurationInDays":30,"staticryptSaltUniqueVariableName":"5b1ffc3a66d1ed939da55d7803fda0d1"};
+                staticryptConfig = {"staticryptEncryptedMsgUniqueVariableName":"f5e714c8a76ee6b3ec77e54b96cd23b7ad2c3443f04e127dc4371bccc99e4a2f732eab3db88e626ce2aaba16e3b375da8a0bce9e6ad1ba39837a8a9ff994ebca89ba864558c4d6a65bcaad697ad5a7d543d5d10e505d2f4363c28686b313ce3c01158fc1183757fc57b8be57769b81622ff91540fbba10adf8130d843f3442cd","isRememberEnabled":true,"rememberDurationInDays":30,"staticryptSaltUniqueVariableName":"5b1ffc3a66d1ed939da55d7803fda0d1"};
 
             // you can edit these values to customize some of the behavior of StatiCrypt
             const templateConfig = {
                 rememberExpirationKey: "staticrypt_expiration",
                 rememberPassphraseKey: "staticrypt_passphrase",
-                replaceHtmlCallback: null,
+                replaceHtmlCallback: function (html) {
+  var doc = new DOMParser().parseFromString(html, "text/html"), root = document.documentElement;
+  Array.from(root.attributes).forEach(function (a) { root.removeAttribute(a.name); });
+  Array.from(doc.documentElement.attributes).forEach(function (a) { root.setAttribute(a.name, a.value); });
+  document.head.replaceWith(document.adoptNode(doc.head));
+  document.body.replaceWith(document.adoptNode(doc.body));
+  document.querySelectorAll("script").forEach(function (old) {
+    var s = document.createElement("script");
+    Array.from(old.attributes).forEach(function (a) { s.setAttribute(a.name, a.value); });
+    if (old.src) s.async = false; else s.text = old.textContent;
+    old.replaceWith(s);
+  });
+  if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+},
                 clearLocalStorageCallback: null,
             };
 
